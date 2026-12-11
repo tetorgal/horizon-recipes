@@ -19,6 +19,7 @@ mod. It replaces JEI: the searchable item list beside your inventory, recipes an
     haunting, each with its **animated machine** (mixer over basin, press over depot, blaze burner when heated).
   - **Mechanical crafting** patterns with the number of crafters needed.
   - **Sequenced assembly** pages: numbered steps with their machines, loops (↻ ×5) and the leftover pool.
+- **Mod names** in blue under every item name ("Minecraft", "Create (Rust)"…), in the list and in the game's own tooltips.
 - **Cheat mode**: turn on "Click gives items" in Options > Mods to get items by clicking them in creative.
 
 ## Install

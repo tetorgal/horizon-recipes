@@ -543,6 +543,19 @@ fn bound(host: &dyn ClientHost, name: &str, default: &str, key: &str) -> bool {
 
 const SHIFT: u32 = 1;
 
+/// The blue, italic line naming an item's mod, as JEI puts under every item name.
+fn mod_line(id: &str) -> Text {
+    let mut style = mod_api::text::TextStyle::default();
+    style.color = Some("blue".into());
+    style.italic = Some(true);
+    Text::literal(model::mod_name(id)).with_style(style)
+}
+
+/// An item's tooltip on the list and the recipe page: its name, then its mod.
+fn item_lines(name: String, id: &str) -> Vec<Text> {
+    vec![Text::literal(name), mod_line(id)]
+}
+
 /// The block entity data that sets a scene's part moving.
 fn scene_entity(part: &scenes::Part, now: i64) -> Option<SceneBlockEntity> {
     let id = Identifier::parse(part.entity?).ok()?;
@@ -573,7 +586,7 @@ fn draw(
     names: &dyn Fn(&str) -> String,
     mouse: [f32; 2],
 ) {
-    let mut tooltip = None;
+    let mut tooltip: Option<Vec<Text>> = None;
     // The level's time: what Create's renderers move the heads against.
     let now = host.level(host.dimension()).and_then(|l| l.game_time(host)).unwrap_or(0);
     for w in widgets {
@@ -600,7 +613,7 @@ fn draw(
                     draw.item(key, *at, *size);
                 }
                 if inside([at[0], at[1], *size, *size], mouse) {
-                    tooltip = Some(names(id));
+                    tooltip = Some(item_lines(names(id), id));
                 }
             }
             Widget::Label { cx, y, text, argb } => {
@@ -610,7 +623,7 @@ fn draw(
             Widget::Fluid { at, id, amount } => {
                 draw.fluid(id, *at, 16.0);
                 if inside([at[0], at[1], 16.0, 16.0], mouse) {
-                    tooltip = Some(format!("{} ({amount} mB)", host.fluid_name(id)));
+                    tooltip = Some(vec![Text::literal(format!("{} ({amount} mB)", host.fluid_name(id))), mod_line(id)]);
                 }
             }
             Widget::ChanceSlot { at, unknown } => painter::chance_slot(draw, *at, *unknown),
@@ -631,7 +644,7 @@ fn draw(
                     draw.text(&t, [at[0] + 17.0 - tw, at[1] + 9.0], 0xFFFFFFFF, true);
                 }
                 if inside([at[0], at[1], 16.0, 16.0], mouse) {
-                    tooltip = Some(names(id));
+                    tooltip = Some(item_lines(names(id), id));
                 }
             }
             Widget::Text { at, text, argb } => draw.text(text, *at, *argb, false),
@@ -661,8 +674,8 @@ fn draw(
             }
         }
     }
-    if let Some(name) = tooltip {
-        let _ = draw.gui_tooltip(&[Text::literal(name)], mouse);
+    if let Some(lines) = tooltip {
+        let _ = draw.gui_tooltip(&lines, mouse);
     }
 }
 
@@ -771,7 +784,7 @@ impl Hooks for Recipes {
             draw(host, event.draw, &widgets, &keys, &states, &name, mouse);
         }
         if let Some(id) = list_tip {
-            let _ = event.draw.gui_tooltip(&[Text::literal(name(&id))], mouse);
+            let _ = event.draw.gui_tooltip(&item_lines(name(&id), &id), mouse);
         }
     }
 
@@ -909,6 +922,18 @@ impl Hooks for Recipes {
                 Flow::Cancel
             }
             None => Flow::Continue,
+        }
+    }
+
+    /// The game's own item tooltips (slots, the hotbar…) name the item's mod too.
+    fn item_tooltip(&self, host: &dyn ClientHost, event: &mut mod_api::ItemTooltipEvent<'_>) {
+        if !host.on(ID) {
+            return;
+        }
+        let id = event.stack.item().id(host);
+        let line = mod_line(&id);
+        if !event.lines.iter().any(|(t, _)| *t == line) {
+            event.lines.push((line, u32::MAX));
         }
     }
 

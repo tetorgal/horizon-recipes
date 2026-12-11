@@ -363,6 +363,19 @@ pub fn station(kind: &str) -> Option<&'static str> {
     })
 }
 
+/// The mod an item comes from, as its tooltip names it: "Minecraft", "Create (Rust)"; another
+/// mod's namespace in words.
+pub fn mod_name(item: &str) -> String {
+    let ns = item.split_once(':').map_or("minecraft", |(ns, _)| ns);
+    match ns {
+        "minecraft" => "Minecraft".into(),
+        "create" => "Create (Rust)".into(),
+        "horizon" => "Horizon".into(),
+        "horizon_recipes" => "Recipes".into(),
+        other => kind_title(other),
+    }
+}
+
 /// A recipe type's id as a title: `create:sequenced_assembly` → "Sequenced Assembly".
 pub fn kind_title(kind: &str) -> String {
     let path = kind.rsplit(':').next().unwrap_or(kind);
@@ -1332,6 +1345,13 @@ mod tests {
         assert!(has_scene("create:mixing"));
         assert!(!has_scene("minecraft:crafting"));
         assert_eq!(catalysts("create:pressing"), vec!["create:mechanical_press", "create:depot"]);
+    }
+
+    #[test]
+    fn mod_names() {
+        assert_eq!(mod_name("minecraft:stone"), "Minecraft");
+        assert_eq!(mod_name("create:brass_ingot"), "Create (Rust)");
+        assert_eq!(mod_name("some_mod:thing"), "Some Mod");
     }
 
     #[test]
