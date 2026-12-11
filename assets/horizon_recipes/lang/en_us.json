@@ -1,0 +1,6 @@
+{
+  "horizon_recipes.setting.give": "Click gives items",
+  "horizon_recipes.setting.give.tooltip": "In creative mode, a click on an item in the panel gives one, a right click a stack.",
+  "horizon_recipes.key.recipe": "Show recipes",
+  "horizon_recipes.key.uses": "Show uses"
+}

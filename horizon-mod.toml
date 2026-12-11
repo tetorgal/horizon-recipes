@@ -1,0 +1,14 @@
+id = "horizon_recipes"
+name = "Recipes"
+version = "0.1.0"
+description = "JEI-style item list, search, recipes and usages."
+authors = []
+# A wasm mod: Rust in src/, built to mod.wasm by `cargo horizon-mod build --wasm` against the SDK build Cargo.toml pins, beside data/ and assets/.
+api = "0.2"
+side = "both"
+# registries: "May add blocks, items, mob effects and entity types to your worlds".
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "3be5583036c9c5df915fd0f5eb918e7b45035eaf087352bc14f68bf15ebc661b0168b0e9c5b469cc4973dff006c3c71385e36deba78c71352a8687a5e0f83c00"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
